@@ -1,0 +1,37 @@
+// Independent static research UI, synthetic browser session only.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const {pathToFileURL}=require('node:url');
+const path=require('node:path');
+(async()=>{
+ const browser=await chromium.launch();
+ try {
+  const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'});
+  const p=await context.newPage(), errors=[], external=[];
+  p.on('pageerror',e=>errors.push(e.message));
+  await p.route(/^https?:\/\//,r=>{external.push(r.request().url());return r.abort();});
+  await p.goto(pathToFileURL(path.resolve(__dirname,'../web/index.html')).href);
+  await p.locator('#budget-table tr').last().waitFor({state:'attached'});
+  const data=JSON.parse(await p.locator('#evaluation-data').textContent());
+  const actual=await p.locator('#tn').innerText();
+  assert.equal(actual.replace(/\D/g,''),String(data.test.n-data.cost.true_positives-data.cost.false_positives-data.cost.false_negatives));
+  assert.equal(await p.locator('#budget-table tr').count(),5);
+  for(const [i,alerts] of [12,40,66,98,151].entries()){
+   const btn=p.locator('[data-point="'+i+'"]');await btn.focus();await btn.press('Enter');
+   assert.equal(await btn.getAttribute('aria-pressed'),'true');
+   assert.equal(await p.locator('[data-point][aria-pressed=true]').count(),1);
+   assert.match(await p.locator('#budget-label').innerText(),new RegExp('· '+alerts+' alerts'));
+  }
+  await p.locator('#budget-buttons [data-point="2"]').click();
+  assert.match(await p.locator('#budget-recall').innerText(),/67\.0%/);
+  assert.match(await p.locator('#budget-precision').innerText(),/98\.5%/);
+  for(const width of [1440,1024,768,390,320]){
+   await p.setViewportSize({width,height:844});
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Horizontal overflow at '+width);
+  }
+  assert.equal(await p.locator('h1').evaluate(el=>getComputedStyle(el).animationName),'none');
+  assert.deepEqual(errors,[],'No JavaScript errors');
+  assert.deepEqual(external,[],'No external runtime requests');
+  console.log('Backstop research evidence, five capacity controls, keyboard, five viewport widths and reduced motion verified.');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});
