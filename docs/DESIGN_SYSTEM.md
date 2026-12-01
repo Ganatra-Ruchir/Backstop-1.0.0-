@@ -109,7 +109,23 @@ Source: https://www.creativebloq.com/web-design/parallax-scrolling-1131762
 Aim for roughly 70% neutral surfaces / 20% deep tones / 10% accents as a composition heuristic, not a measured area requirement. Do not paint every card burgundy. The hero's dark evidence area and one featured KPI are the focal surfaces. Use one primary CTA style. Normal cards stay light; reserve semantic status hues for outcomes and label them in text. Avoid relying on hue alone.
 
 ### Contrast spot checks (WCAG relative luminance formula)
-Primary on champagne 11.85:1; muted text on porcelain 6.16:1, on champagne 5.38:1; porcelain on primary button 7.50:1; control border on porcelain 3.82:1, on champagne 3.34:1; dark panel text 13.56:1; dark secondary on #632641 8.54:1; success on #E8F0E9 6.09:1; warning on #F8EBDD 5.61:1; danger on #F8E3E5 5.63:1. These are sampled pairs, not a complete WCAG conformance evaluation.
+
+| Pair | Ratio |
+|---|---:|
+| Deep ink / champagne | 11.85:1 |
+| Wine / champagne | 6.55:1 |
+| Muted / porcelain | 6.16:1 |
+| Muted / champagne | 5.38:1 |
+| Porcelain / wine | 7.50:1 |
+| Control / porcelain | 3.82:1 |
+| Control / champagne | 3.34:1 |
+| Porcelain / dark panel | 13.56:1 |
+| Dark secondary / dark gradient | 8.54:1 |
+| Success / success tint | 6.09:1 |
+| Warning / warning tint | 5.61:1 |
+| Danger / danger tint | 5.63:1 |
+
+Target 4.5:1 for normal text, 3:1 for large text and required non-text boundaries. These are solid-token samples, not a complete conformance evaluation; gradients, alpha layers and states need rendered review.
 
 ## Composition, components, typography
 
@@ -130,3 +146,12 @@ Primary on champagne 11.85:1; muted text on porcelain 6.16:1, on champagne 5.38:
 ## Release checklist
 
 Verify exact commit, browser widths 320/390/768/1024/1440, no horizontal overflow, keyboard and touch, every state, selected colors and contrast, preserved manifest data, zero external requests, no public model/API, reduced motion. Obtain rendered screenshots for visual QA. Publish only web/ with index.html at root, check hosted root returns HTTP 200 and protected paths return 404. Do not replace the production domain on a broken or unverified deployment. Do not retry a quota-limited build or purchase capacity without explicit authorization.
+
+
+## Follow-up research and implementation, 1 December 2026
+
+Additional corroborating references: https://colorlib.com/wp/interactive-websites/ (interactive composition); https://dappasol.com/guides/immersive-website-examples/ (indexed summary only, full article unavailable); https://web.dev/articles/animations-guide (compositor-friendly motion). The 50-example corpus above is a qualitative study, not a ranking or live visual test of every site. The design lessons are adaptation prompts, not verbatim descriptions or verified present-day behavior.
+
+New interactive savings comparison uses all five published aggregate evaluation points, a zero-based proportional height, explicit euro values, muted rose for unselected bars, wine plus selected tint and underline for the selected bar. Selecting a chart bar or capacity button synchronizes both controls and the detail panel. The selected bar briefly changes opacity (360ms, reduced motion disables it); values and scale stay fixed. Every interactive bar is a native button with an accessible label and aria-pressed. No data is fabricated, no external runtime requests are added.
+
+For all other eligible projects, transfer color ownership, contrast checks, spacing, component roles, motion timing, accessible feedback, and release verification. Do not transfer Backstop's palette or make every site look alike. Choose visual identity from each product's purpose.
