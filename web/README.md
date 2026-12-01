@@ -13,8 +13,8 @@ Open http://localhost:8000/. No JavaScript package installation or network depen
 
 ## Design and evidence contract
 
-- Slate/navy surfaces and ice-blue highlights; teal, amber and red encode distinct outcomes, also labelled in text. Two system font families. Compact four-KPI overview, horizontal navigation and responsive cards.
-- The temporal split is a schematic, not an animated feed. Finite entrance motion and pointer lighting are disabled under reduced-motion preferences.
+- Champagne canvas, porcelain cards, deep burgundy focal panels, mulberry actions and rose decorative borders. Green, amber and red are reserved for labeled semantic outcomes. Three system font families maximum. Compact four-KPI overview, horizontal navigation and responsive cards. See [the permanent design system and 50-reference ledger](../docs/DESIGN_SYSTEM.md).
+- The temporal split is an interactive historical schematic with two keyboard-accessible evaluation-phase controls, not an animated feed. Finite entrance motion and pointer lighting are disabled under reduced-motion preferences.
 - Historical evaluation values originate from artifacts/models/20260906-212200/manifest.json; the comparison of split strategies and alternative capacity points is transcribed from README.md. No estimates of live activity are invented.
 - The cost values are modeled savings, not recovered cash. The fixed operating point is distinct from the budget-based ranking metric.
 - The public interface is read-only. A private analyst interface would require separately tested authentication, authorization, request limits, audit and data-handling controls, and a verified model runtime.
