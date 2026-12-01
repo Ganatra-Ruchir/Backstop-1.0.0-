@@ -1,0 +1,23 @@
+name: Research studio checks
+on:
+  push:
+    branches: [main, design/backstop-research-studio]
+    paths: ['web/**', 'tests/web-browser.cjs', 'tests/test_web_contract.py', '.github/workflows/web.yml']
+  pull_request:
+    paths: ['web/**', 'tests/web-browser.cjs', 'tests/test_web_contract.py', '.github/workflows/web.yml']
+permissions:
+  contents: read
+concurrency:
+  group: research-studio-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts playwright@1.64.0
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/web-browser.cjs
