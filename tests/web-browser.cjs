@@ -28,10 +28,20 @@ const path=require('node:path');
   const actual=await p.locator('#tn').innerText();
   assert.equal(actual.replace(/\D/g,''),String(data.test.n-data.cost.true_positives-data.cost.false_positives-data.cost.false_negatives));
   assert.equal(await p.locator('#budget-table tr').count(),5);
+  assert.equal(await p.locator('[data-chart-point]').count(),5,'Five historical savings bars');
+  assert.equal(await p.locator('[data-chart-point][aria-pressed=true]').count(),1);
+  const heights=await p.locator('.column-bar').evaluateAll(bars=>bars.map(bar=>Number(bar.style.getPropertyValue('--height'))));
+  for(const [i,v] of [1629,5436,data.savings,7190,6653].entries())assert.ok(Math.abs(heights[i]-v/7190)<1e-9,'Bar height must reflect historical value');
+  await p.locator('[data-chart-point="3"]').focus();
+  await p.locator('[data-chart-point="3"]').press('Enter');
+  assert.equal(await p.locator('[data-point="3"]').getAttribute('aria-pressed'),'true','Chart and controls synchronized');
+  assert.match(await p.locator('#budget-label').innerText(),/98 alerts/);
   for(const [i,alerts] of [12,40,66,98,151].entries()){
    const btn=p.locator('[data-point="'+i+'"]');await btn.focus();await btn.press('Enter');
    assert.equal(await btn.getAttribute('aria-pressed'),'true');
    assert.equal(await p.locator('[data-point][aria-pressed=true]').count(),1);
+   assert.equal(await p.locator('[data-chart-point="'+i+'"]').getAttribute('aria-pressed'),'true','Selection updates chart');
+   assert.equal(await p.locator('[data-chart-point][aria-pressed=true]').count(),1);
    assert.match(await p.locator('#budget-label').innerText(),new RegExp('· '+alerts+' alerts'));
   }
   await p.locator('#budget-buttons [data-point="2"]').click();
