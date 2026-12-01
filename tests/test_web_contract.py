@@ -40,3 +40,60 @@ def test_unique_ids_and_local_navigation():
     assert len(ids) == len(set(ids))
     for anchor in re.findall(r'href="#([^"]+)"', HTML):
         assert anchor in ids
+
+
+def test_static_deployment_output_contract():
+    settings = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
+    assert settings["framework"] is None
+    assert settings["buildCommand"] == ""
+    assert settings["installCommand"] == ""
+    assert settings["outputDirectory"] == "web"
+    output = ROOT / settings["outputDirectory"]
+    assert (output / "index.html").is_file()
+    assert not any(p.is_symlink() for p in output.rglob("*"))
+    assert {p.relative_to(output).as_posix() for p in output.rglob("*") if p.is_file()} == {
+        "index.html", "README.md"
+    }, "Review every new public asset before publication"
+    assert not (ROOT / "api").exists(), "Unexpected Vercel API source"
+    headers = {h["key"]: h["value"] for h in settings["headers"][0]["headers"]}
+    assert headers["X-Content-Type-Options"] == "nosniff"
+    assert headers["Referrer-Policy"] == "no-referrer"
+    assert headers["X-Frame-Options"] == "DENY"
+
+
+def test_http_root_and_public_output_isolation():
+    """Local HTTP smoke test of the configured output, not a hosted Vercel test."""
+    from functools import partial
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+    from threading import Thread
+    from urllib.error import HTTPError
+    from urllib.request import urlopen
+
+    settings = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
+    output = ROOT / settings["outputDirectory"]
+    handler = partial(SimpleHTTPRequestHandler, directory=str(output))
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+        origin = f"http://127.0.0.1:{server.server_port}"
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            with urlopen(origin + "/", timeout=5) as response:
+                assert response.status == 200
+                assert b"Risk Research Studio" in response.read()
+            for route in (
+                "/artifacts/models/latest.txt",
+                "/src/backstop/serving/app.py",
+                "/score",
+                "/health",
+                "/metrics",
+                "/docs",
+                "/web/index.html",
+            ):
+                try:
+                    with urlopen(origin + route, timeout=5) as response:
+                        raise AssertionError(f"Unexpected public route: {route}: {response.status}")
+                except HTTPError as error:
+                    assert error.code == 404, route
+        finally:
+            server.shutdown()
+            thread.join(timeout=5)
