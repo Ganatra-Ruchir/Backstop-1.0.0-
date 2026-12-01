@@ -27,7 +27,8 @@ const path=require('node:path');
   assert.match(await p.locator('#budget-precision').innerText(),/98\.5%/);
   for(const width of [1440,1024,768,390,320]){
    await p.setViewportSize({width,height:844});
-   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Horizontal overflow at '+width);
+   const layout=await p.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].map(e=>({tag:e.tagName,id:e.id,cls:typeof e.className==='string'?e.className:'svg',r:e.getBoundingClientRect()})).filter(e=>e.r.width>0&&e.r.right>innerWidth+1).slice(0,10).map(e=>({tag:e.tag,id:e.id,cls:e.cls,right:Math.round(e.r.right)}))}));
+   assert.ok(layout.scroll<=width+1,'Horizontal overflow at '+width+': '+JSON.stringify(layout));
   }
   assert.equal(await p.locator('h1').evaluate(el=>getComputedStyle(el).animationName),'none');
   assert.deepEqual(errors,[],'No JavaScript errors');
